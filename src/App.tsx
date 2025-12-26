@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { PushUniversalAccountButton, usePushWalletContext, usePushChainClient } from '@pushchain/ui-kit';
 import './App.css';
 import { fetchWrappedData, type WrappedData } from './utils/api';
 import { WrappedFlow } from './components/WrappedFlow';
@@ -9,6 +10,27 @@ function App() {
   const [address, setAddress] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const walletContext = usePushWalletContext() as any;
+  const { pushChainClient } = usePushChainClient();
+
+  useEffect(() => {
+    // Debug logging
+    console.log("App.tsx Context:", walletContext);
+
+    // Prioritize the universal account which maps to the Push EOA (0x...)
+    // This handles Solana/external wallets correctly by getting the derived Push Address.
+    const addr = (pushChainClient as any)?.universal?.account
+      || walletContext?.wallets?.find((w: any) => w.address && w.address.startsWith('0x'))?.address
+      || walletContext?.account
+      || walletContext?.universalAccount?.address
+      || walletContext?.address;
+
+    if (addr && typeof addr === 'string') {
+      setAddress(addr);
+    }
+  }, [walletContext, pushChainClient]);
+
   const [data, setData] = useState<WrappedData | null>(null);
 
   const handleStart = async () => {
@@ -63,6 +85,9 @@ function App() {
         </div>
 
         <div className="space-y-4 md:space-y-6">
+          <div className="flex justify-center mb-4">
+            <PushUniversalAccountButton />
+          </div>
           <div className="relative group">
             <div className="absolute -inset-1 bg-gradient-to-r from-neon-pink to-neon-blue rounded-lg blur opacity-25 group-hover:opacity-100 transition duration-1000 group-hover:duration-200"></div>
             <input
@@ -105,4 +130,4 @@ function App() {
   );
 }
 
-export default App
+export default App;

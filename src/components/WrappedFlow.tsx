@@ -37,7 +37,7 @@ export const WrappedFlow: React.FC<WrappedFlowProps> = ({ data, onRestart }) => 
         <GasSlide key="gas" totalGasUsed={data.totalGasUsed} />,
         <TokensSlide key="tokens" tokens={data.topTokens} />,
         <NftSlide key="nft" nftCount={data.nftCount} />,
-        <SummarySlide key="summary" rank={data.rank} onRestart={onRestart} />
+        <SummarySlide key="summary" data={data} onRestart={onRestart} />
     ];
 
     return (
